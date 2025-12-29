@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Order API</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        .section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        button {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #dc2626;
+        }
+        pre {
+            background: #f5f5f5;
+            padding: 10px;
+            border-radius: 5px;
+            overflow-x: auto;
+        }
+        .success { color: green; }
+        .error { color: red; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Test Order API</h1>
+    
+    <div class="section">
+        <h2>Test 1: Minimal Order (CASH)</h2>
+        <button onclick="testMinimalOrder()">Test Minimal Order</button>
+        <pre id="result1">Click button to test...</pre>
+    </div>
+    
+    <div class="section">
+        <h2>Test 2: Order dengan Items Only</h2>
+        <button onclick="testItemsOnly()">Test Items Only</button>
+        <pre id="result2">Click button to test...</pre>
+    </div>
+    
+    <div class="section">
+        <h2>Test 3: Order dengan OrderItems Only</h2>
+        <button onclick="testOrderItemsOnly()">Test OrderItems Only</button>
+        <pre id="result3">Click button to test...</pre>
+    </div>
+    
+    <div class="section">
+        <h2>Test 4: Order dengan BOTH (items + orderItems)</h2>
+        <button onclick="testBothFields()">Test Both Fields</button>
+        <pre id="result4">Click button to test...</pre>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3000/api/orders';
+        
+        async function testAPI(testData, resultId) {
+            const resultElement = document.getElementById(resultId);
+            resultElement.textContent = 'Testing... ⏳';
+            
+            try {
+                console.log('📤 Sending:', testData);
+                
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(testData)
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    resultElement.innerHTML = `<span class="success">✅ SUCCESS (${response.status})</span>\n\n` + 
+                        JSON.stringify(data, null, 2);
+                    console.log('✅ Success:', data);
+                } else {
+                    resultElement.innerHTML = `<span class="error">❌ ERROR (${response.status})</span>\n\n` + 
+                        JSON.stringify(data, null, 2);
+                    console.error('❌ Error:', data);
+                }
+            } catch (error) {
+                resultElement.innerHTML = `<span class="error">❌ NETWORK ERROR</span>\n\n${error.message}`;
+                console.error('❌ Network error:', error);
+            }
+        }
+        
+        function testMinimalOrder() {
+            const testData = {
+                tableId: 1,
+                customerName: "Test User",
+                totalPrice: 25000,
+                paymentMethod: "cash"
+            };
+            testAPI(testData, 'result1');
+        }
+        
+        function testItemsOnly() {
+            const testData = {
+                tableId: 1,
+                customerName: "Test User",
+                items: [
+                    {
+                        menuId: 1,
+                        quantity: 1,
+                        price: 25000
+                    }
+                ],
+                totalPrice: 25000,
+                paymentMethod: "cash"
+            };
+            testAPI(testData, 'result2');
+        }
+        
+        function testOrderItemsOnly() {
+            const testData = {
+                tableId: 1,
+                customerName: "Test User",
+                orderItems: [
+                    {
+                        menuId: 1,
+                        quantity: 1,
+                        price: 25000
+                    }
+                ],
+                totalPrice: 25000,
+                paymentMethod: "cash"
+            };
+            testAPI(testData, 'result3');
+        }
+        
+        function testBothFields() {
+            const testData = {
+                tableId: 1,
+                customerName: "Test User",
+                items: [
+                    {
+                        menuId: 1,
+                        quantity: 1,
+                        price: 25000
+                    }
+                ],
+                orderItems: [
+                    {
+                        menuId: 1,
+                        quantity: 1,
+                        price: 25000
+                    }
+                ],
+                totalPrice: 25000,
+                paymentMethod: "cash"
+            };
+            testAPI(testData, 'result4');
+        }
+    </script>
+</body>
+</html>
+
